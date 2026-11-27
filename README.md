@@ -4,8 +4,7 @@ Projet académique de recherche d’images par contenu, utilisant le jeu de donn
 
 ## État du projet
 
-- **Disponible :** téléchargement local de Caltech-101 et notebook d’exploration des catégories, des dimensions et de quelques images. Le notebook vérifie également si les images peuvent être décodées.
-- **À développer :** prétraitement, extraction des signatures de couleur et de texture, indexation, recherche des images les plus proches et évaluation.
+- **Disponible :** exploration de Caltech-101, prétraitement, extraction HSV et LBP, indexation, recherche et évaluation en sept notebooks. Les résultats d’évaluation et la démonstration sont présentés à l’étape 7.
 
 Les choix de paramètres et de distances seront précisés à mesure que les expériences avancent. L’indexation des signatures constitue la phase d’apprentissage prévue ; aucun modèle entraîné n’est encore implémenté.
 
@@ -17,6 +16,11 @@ Télécharger [Caltech-101 depuis CaltechDATA](https://data.caltech.edu/records/
 Project_image_similarity_search/
 ├── 01_exploration_caltech101.ipynb
 ├── 02_pretraitement.ipynb
+├── 03_extraction_caracteristiques.ipynb
+├── 04_comparaison_images.ipynb
+├── 05_indexation_caltech101.ipynb
+├── 06_recherche_images.ipynb
+├── 07_evaluation.ipynb
 └── data/
     └── 101_ObjectCategories/
         ├── airplanes/
@@ -24,7 +28,7 @@ Project_image_similarity_search/
         └── ...
 ```
 
-Le dossier `data/` est ignoré par Git : chaque personne doit télécharger les données séparément. La copie locale contient 9 144 images JPEG dans 102 dossiers, dont `BACKGROUND_Google` ; le traitement de ce dernier reste à décider.
+Le dossier `data/` est ignoré par Git : chaque personne doit télécharger les données séparément. La copie locale contient 9 144 images JPEG dans 102 dossiers, dont `BACKGROUND_Google`. Le dossier de fond est exclu de l’index utilisé pour la recherche et l’évaluation.
 
 ## Démarrer l’exploration
 
@@ -43,14 +47,15 @@ La premiere cellule du notebook installe Pillow dans le noyau Python selectionne
 
 Le notebook `02_pretraitement.ipynb` présente le prétraitement d’une image. Ouvrir le fichier depuis la racine du projet et sélectionner le noyau `.venv`.
 
-## Approche envisagée
+## Approche utilisée
 
 1. **Prétraitement :** redimensionnement et conversion en HSV.
 2. **Extraction :** histogramme de couleur HSV et descripteur global de texture, tel que LBP.
 3. **Indexation :** stockage des signatures associées aux images.
 4. **Recherche :** comparaison des signatures et affichage des N images les plus proches.
 
-Une évaluation par catégorie et des comparaisons entre couleur seule, texture seule et combinaison sont envisagées. Ces étapes ne sont pas encore implémentées.
+Les résultats de la comparaison entre couleur seule, texture seule et combinaison figurent à l’étape 7.
+
 ## Suivi du projet
 
 Les cases cochées correspondent à un travail réalisé et vérifié. Les options techniques ci-dessous sont des points de départ à confirmer par les expériences.
@@ -61,33 +66,33 @@ Les cases cochées correspondent à un travail réalisé et vérifié. Les optio
 - [x] Compter les images et examiner la répartition par catégorie.
 - [x] Préparer un notebook d’exploration et tester ses cellules sur les comptages complets et un échantillon d’images.
 - [ ] Exécuter le notebook complet dans Jupyter ou VS Code : afficher les exemples, examiner les dimensions et vérifier la lecture de toutes les images.
-- [ ] Décider et documenter le traitement de `BACKGROUND_Google` (exclusion proposée pour l’évaluation par catégorie).
+- [x] Exclure `BACKGROUND_Google` de l’index de recherche et d’évaluation.
 
 ### 2. Prétraiter une image
 
 Les cellules de calcul de [02_pretraitement.ipynb](02_pretraitement.ipynb) ont été testées en Python 3.12 sur un JPEG Caltech-101. Les sept vues et les formats attendus ont été vérifiés. La cellule Pillow est prévue pour le noyau Jupyter.
 
-- [ ] Charger une image et vérifier sa lecture.
-- [ ] La redimensionner de manière uniforme ; 256 × 256 pixels est une valeur de départ à tester.
-- [ ] Produire une version HSV pour la couleur et une version en niveaux de gris pour la texture.
-- [ ] Afficher les différentes versions et examiner l’effet du redimensionnement sur les proportions et les textures.
+- [x] Charger une image et vérifier sa lecture.
+- [x] La redimensionner de manière uniforme ; 256 × 256 pixels est une valeur de départ à tester.
+- [x] Produire une version HSV pour la couleur et une version en niveaux de gris pour la texture.
+- [x] Afficher les différentes versions et examiner l’effet du redimensionnement sur les proportions et les textures.
 
 ### 3. Extraire les caractéristiques
 
-Notebook prepare : `03_extraction_caracteristiques.ipynb`. Il installe ses dependances dans le noyau selectionne ; son execution complete reste a verifier.
+Les cellules de calcul de [03_extraction_caracteristiques.ipynb](03_extraction_caracteristiques.ipynb) ont été testées sur un JPEG de Caltech-101. Les histogrammes affichés ont 512 valeurs HSV et 10 valeurs LBP, avec une somme de 1 chacun.
 
-- [ ] Calculer et afficher un histogramme HSV normalisé pour la couleur.
-- [ ] Calculer et afficher un histogramme de texture normalisé ; LBP est le descripteur proposé à évaluer.
-- [ ] Vérifier que les signatures ont des dimensions constantes pour toutes les images et que leur normalisation permet une comparaison cohérente.
+- [x] Calculer et afficher un histogramme HSV normalisé pour la couleur.
+- [x] Calculer et afficher un histogramme de texture normalisé ; LBP est le descripteur proposé à évaluer.
+- [x] Vérifier que les signatures ont des dimensions constantes pour toutes les images et que leur normalisation permet une comparaison cohérente.
 
 ### 4. Comparer quelques images
 
 Les cellules de calcul de [04_comparaison_images.ipynb](04_comparaison_images.ipynb) ont été testées en Python 3.12. La requête est exclue, les 11 candidats sont triés par distance et les cinq premiers sont affichés.
 
-- [ ] Comparer séparément les signatures de couleur et de texture sur un petit échantillon.
-- [ ] Tester une distance adaptée aux histogrammes normalisés, notamment Bhattacharyya ; comparer éventuellement avec la distance euclidienne.
-- [ ] Combiner les distances avec des poids et trier les exemples du plus proche au plus éloigné.
-- [ ] Examiner les résultats et choisir expérimentalement la normalisation et les poids.
+- [x] Comparer séparément les signatures de couleur et de texture sur un petit échantillon.
+- [x] Tester une distance adaptée aux histogrammes normalisés, notamment Bhattacharyya. La comparaison euclidienne reste facultative.
+- [x] Combiner les distances avec des poids et trier les exemples du plus proche au plus éloigné.
+- [x] Examiner les résultats et choisir les poids sur les requêtes de validation (voir l'étape 7).
 
 ### 5. Construire l’index de référence
 
@@ -109,8 +114,23 @@ Le notebook [06_recherche_images.ipynb](06_recherche_images.ipynb) charge l'inde
 
 ### 7. Évaluer et préparer la démonstration
 
-- [ ] Comparer couleur seule, texture seule et combinaison des deux.
-- [ ] Mesurer la précision à 5 et à 10 sur plusieurs requêtes, par catégorie et en moyenne.
-- [ ] Séparer les requêtes utilisées pour choisir les poids de celles utilisées pour l’évaluation finale.
-- [ ] Analyser des résultats réussis et des erreurs, en rappelant que l’appartenance à une même catégorie ne garantit pas une forte ressemblance visuelle.
-- [ ] Décider si une petite interface est utile une fois le pipeline validé.
+Le notebook [07_evaluation.ipynb](07_evaluation.ipynb) utilise l’index de l’étape 5. Exécuter les cellules depuis la racine du projet pour retrouver les résultats par catégorie, les moyennes et la galerie de démonstration.
+
+Le protocole utilise une graine fixe (42), 505 requêtes de validation, 505 requêtes de test et 7 667 images de galerie. Chaque groupe de requêtes contient cinq images par catégorie, sur 101 catégories. La validation sélectionne un poids HSV de 0,50 parmi 0,25, 0,50 et 0,75 selon la précision moyenne à 5. Le poids est ensuite fixé pour le test.
+
+| Méthode | Précision à 5 (macro) | Précision à 10 (macro) |
+| --- | ---: | ---: |
+| HSV | 12,59 % | 10,69 % |
+| LBP | 9,43 % | 8,34 % |
+| HSV + LBP | **13,35 %** | **11,66 %** |
+
+Sur ce découpage, la fusion gagne 0,76 point à 5 et 0,97 point à 10 par rapport au HSV seul. Les distances et les tris de la validation et du test ont pris environ 2,2 s sur CPU lors de l’essai, hors chargement de l’index et affichage.
+
+- **Réussite.** La requête `Leopards/image_0048.jpg` retrouve cinq léopards. Son premier voisin semble être une version miroir de la requête. Le découpage sépare les fichiers sans dédupliquer les variantes visuelles.
+- **Échec selon la métrique.** La requête `Faces/image_0180.jpg` n’obtient aucun résultat de sa catégorie dans le top 5. Deux des résultats sont des visages de `Faces_easy`, dont le premier semble être un recadrage de la requête. La précision utilise l’égalité des étiquettes comme approximation de la pertinence visuelle.
+
+- [x] Comparer couleur seule, texture seule et combinaison.
+- [x] Mesurer la précision à 5 et à 10 par catégorie et en moyenne.
+- [x] Séparer la validation du test final.
+- [x] Analyser un succès et un échec et préparer la galerie de démonstration.
+- [x] Retenir les notebooks 06 et 07 pour la démonstration. Une interface séparée reste une extension possible.
