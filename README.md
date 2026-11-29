@@ -14,6 +14,7 @@ Télécharger [Caltech-101 depuis CaltechDATA](https://data.caltech.edu/records/
 
 ```text
 Project_image_similarity_search/
+├── 00_projet_complet.ipynb
 ├── 01_exploration_caltech101.ipynb
 ├── 02_pretraitement.ipynb
 ├── 03_extraction_caracteristiques.ipynb
@@ -29,6 +30,10 @@ Project_image_similarity_search/
 ```
 
 Le dossier `data/` est ignoré par Git : chaque personne doit télécharger les données séparément. La copie locale contient 9 144 images JPEG dans 102 dossiers, dont `BACKGROUND_Google`. Le dossier de fond est exclu de l’index utilisé pour la recherche et l’évaluation.
+
+## Lancer le notebook complet
+
+Ouvrir [00_projet_complet.ipynb](00_projet_complet.ipynb) à la racine du projet, sélectionner le noyau `.venv`, puis lancer **Run All**. La première cellule installe les dépendances. Les sept sections vont de l’exploration jusqu’à la démonstration et l’évaluation. La section 5 reconstruit `data/index_caltech101.npz`, ce qui peut prendre quelques minutes sur CPU. Les notebooks 01 à 07 permettent aussi de lancer les étapes séparément.
 
 ## Démarrer l’exploration
 
