@@ -2,11 +2,13 @@
 
 À partir d’une image de requête, le projet retrouve les images dont les couleurs et les textures se ressemblent le plus. Chaque photo est décrite par deux histogrammes, l’un pour la couleur (HSV), l’autre pour la texture (LBP). On calcule ces signatures une fois pour les images de Caltech-101, puis on les enregistre dans un index. Lors d’une recherche, seule la signature de la nouvelle image doit être calculée.
 
-[00_projet_complet.ipynb](00_projet_complet.ipynb) enchaîne les sept étapes ci-dessous dans un même noyau Jupyter. Pour l’exécuter, ouvrir le fichier depuis la racine du projet, sélectionner le noyau `.venv` et lancer **Run All**. La première cellule installe les bibliothèques utilisées. Les JPEG doivent être dans `data/101_ObjectCategories/` ([instructions dans le README](README.md#jeu-de-données)). La section 5 reconstruit l’index à chaque exécution complète.
+L’interface Streamlit utilise ce pipeline pour chercher à partir d’une photo importée. Voir [comment la lancer](README.md#lancer-lapplication-streamlit).
+
+[00_projet_complet.ipynb](notebooks/00_projet_complet.ipynb) enchaîne les sept étapes ci-dessous dans un même noyau Jupyter. Pour l’exécuter, ouvrir le fichier depuis la racine du projet, sélectionner le noyau `.venv` et lancer **Run All**. La première cellule installe les bibliothèques utilisées. Les JPEG doivent être dans `data/101_ObjectCategories/` ([instructions dans le README](README.md#jeu-de-données)). La section 5 reconstruit l’index à chaque exécution complète.
 
 ## 1. Explorer les images
 
-[01_exploration_caltech101.ipynb](01_exploration_caltech101.ipynb)
+[01_exploration_caltech101.ipynb](notebooks/01_exploration_caltech101.ipynb)
 
 Les photos sont rangées dans des dossiers dont le nom donne la catégorie. Le notebook compte les JPEG par dossier, relève leurs dimensions, essaie de décoder chaque image et signale les fichiers illisibles. Il affiche aussi quelques exemples pour voir à quoi ressemble la base avant le prétraitement.
 
@@ -14,7 +16,7 @@ La copie locale contient 9 144 JPEG répartis dans 102 dossiers. Parmi eux, 467 
 
 ## 2. Prétraiter une photo
 
-[02_pretraitement.ipynb](02_pretraitement.ipynb)
+[02_pretraitement.ipynb](notebooks/02_pretraitement.ipynb)
 
 Le notebook prend une photo d’avion comme exemple. Pillow la charge en RGB, puis la redimensionne à 256 × 256 pixels avec le filtre Lanczos. Cette taille standard donne la même grille de pixels à chaque image. Comme le redimensionnement force une forme carrée, il peut modifier les proportions d’une photo rectangulaire.
 
@@ -22,7 +24,7 @@ L’image redimensionnée est ensuite convertie en HSV pour la couleur et en niv
 
 ## 3. Transformer l’image en deux signatures
 
-[03_extraction_caracteristiques.ipynb](03_extraction_caracteristiques.ipynb)
+[03_extraction_caracteristiques.ipynb](notebooks/03_extraction_caracteristiques.ipynb)
 
 Pour la couleur, chaque canal HSV est découpé en huit intervalles. Un pixel augmente le compteur de la case correspondant à la combinaison de ses trois valeurs. L’histogramme obtenu a donc 8 × 8 × 8, soit 512 cases. Le graphique du notebook montre la distribution de la teinte en additionnant les cases de saturation et de valeur. La comparaison utilise bien les 512 cases.
 
@@ -32,7 +34,7 @@ On divise chaque histogramme par la somme de ses cases pour exprimer des proport
 
 ## 4. Essayer le classement sur quelques images
 
-[04_comparaison_images.ipynb](04_comparaison_images.ipynb)
+[04_comparaison_images.ipynb](notebooks/04_comparaison_images.ipynb)
 
 On part d’une photo d’avion et de trois JPEG dans chacun des dossiers `airplanes`, `Motorbikes`, `Faces` et `watch`. Une fois la requête retirée des candidats, il reste onze photos à comparer.
 
@@ -42,7 +44,7 @@ Le score final est une moyenne pondérée des deux distances. À cette étape, l
 
 ## 5. Construire l’index
 
-[05_indexation_caltech101.ipynb](05_indexation_caltech101.ipynb)
+[05_indexation_caltech101.ipynb](notebooks/05_indexation_caltech101.ipynb)
 
 Le notebook parcourt les JPEG retenus et calcule les signatures de chaque fichier. Pour chaque image lisible, le notebook enregistre le chemin relatif, la catégorie et les deux signatures. Dans le fichier `data/index_caltech101.npz`, les matrices HSV et LBP ont respectivement 512 et 10 colonnes. La même ligne correspond à la même image dans les deux matrices, la liste des chemins et celle des catégories.
 
@@ -50,7 +52,7 @@ Le notebook écrit d’abord une archive temporaire, puis la relit pour vérifie
 
 ## 6. Chercher les images les plus proches
 
-[06_recherche_images.ipynb](06_recherche_images.ipynb)
+[06_recherche_images.ipynb](notebooks/06_recherche_images.ipynb)
 
 La recherche charge l’index et calcule les signatures de la requête avec les mêmes paramètres que pour les images indexées. NumPy compare ces signatures à toutes les lignes de la base. Le notebook combine les distances, retire la requête du classement si son chemin figure dans l’index et affiche les premiers résultats avec leur catégorie et leur score.
 
@@ -58,7 +60,7 @@ Pour tester une autre photo, modifier `requete`. Le paramètre `nombre` règle l
 
 ## 7. Évaluer la recherche
 
-[07_evaluation.ipynb](07_evaluation.ipynb)
+[07_evaluation.ipynb](notebooks/07_evaluation.ipynb)
 
 Le tirage utilise la graine 42. Dans chaque catégorie, cinq images sont réservées à la validation et cinq au test. Les autres rejoignent la galerie commune. Cela donne 505 requêtes de validation, 505 requêtes de test et 7 667 images dans la galerie. Aucune requête ne figure dans cette galerie.
 

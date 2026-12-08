@@ -4,9 +4,23 @@ Projet académique de recherche d’images par contenu, utilisant le jeu de donn
 
 ## État du projet
 
-- **Disponible :** exploration de Caltech-101, prétraitement, extraction HSV et LBP, indexation, recherche et évaluation en sept notebooks. Les résultats d’évaluation et la démonstration sont présentés à l’étape 7.
+L’application Streamlit permet d’importer une photo et de retrouver les trois images les plus proches avec les signatures HSV et LBP. Les notebooks détaillent le pipeline et ses résultats.
 
 Les choix de paramètres et de distances seront précisés à mesure que les expériences avancent. L’indexation des signatures constitue la phase d’apprentissage prévue ; aucun modèle entraîné n’est encore implémenté.
+
+## Lancer l’application Streamlit
+
+Depuis la racine du projet, dans ton environnement Python :
+
+```powershell
+python -m pip install -r requirements.txt
+python build_index.py
+python -m streamlit run app.py
+```
+
+Si `data/index_caltech101.npz` existe déjà, passe la commande `python build_index.py`. Pour créer l’index, extrais d’abord Caltech-101 dans `data/101_ObjectCategories/`. L’application et la reconstruction de l’index fonctionnent sans Jupyter.
+
+Importe un JPEG, un PNG ou un WebP (10 Mo maximum). Cette première version compare la photo entière à Caltech-101 et affiche trois résultats avec leurs distances HSV + LBP. La détection d’objets et le recadrage manuel sont les prochaines étapes.
 
 ## Jeu de données
 
@@ -14,14 +28,19 @@ Télécharger [Caltech-101 depuis CaltechDATA](https://data.caltech.edu/records/
 
 ```text
 Project_image_similarity_search/
-├── 00_projet_complet.ipynb
-├── 01_exploration_caltech101.ipynb
-├── 02_pretraitement.ipynb
-├── 03_extraction_caracteristiques.ipynb
-├── 04_comparaison_images.ipynb
-├── 05_indexation_caltech101.ipynb
-├── 06_recherche_images.ipynb
-├── 07_evaluation.ipynb
+├── app.py
+├── build_index.py
+├── image_search.py
+├── requirements.txt
+├── notebooks/
+│   ├── 00_projet_complet.ipynb
+│   ├── 01_exploration_caltech101.ipynb
+│   ├── 02_pretraitement.ipynb
+│   ├── 03_extraction_caracteristiques.ipynb
+│   ├── 04_comparaison_images.ipynb
+│   ├── 05_indexation_caltech101.ipynb
+│   ├── 06_recherche_images.ipynb
+│   └── 07_evaluation.ipynb
 └── data/
     └── 101_ObjectCategories/
         ├── airplanes/
@@ -33,7 +52,7 @@ Le dossier `data/` est ignoré par Git : chaque personne doit télécharger les 
 
 ## Lancer le notebook complet
 
-Ouvrir [00_projet_complet.ipynb](00_projet_complet.ipynb) à la racine du projet, sélectionner le noyau `.venv`, puis lancer **Run All**. La première cellule installe les dépendances. Les sept sections vont de l’exploration jusqu’à la démonstration et l’évaluation. La section 5 reconstruit `data/index_caltech101.npz`, ce qui peut prendre quelques minutes sur CPU. Les notebooks 01 à 07 permettent aussi de lancer les étapes séparément.
+Ouvrir [00_projet_complet.ipynb](notebooks/00_projet_complet.ipynb) dans le dossier `notebooks/`, sélectionner le noyau `.venv`, puis lancer **Run All**. La première cellule installe les dépendances. Les sept sections vont de l’exploration jusqu’à la démonstration et l’évaluation. La section 5 reconstruit `data/index_caltech101.npz`, ce qui peut prendre quelques minutes sur CPU. Les notebooks 01 à 07 permettent aussi de lancer les étapes séparément.
 
 ## Démarrer l’exploration
 
@@ -44,13 +63,13 @@ python -m pip install notebook
 jupyter notebook
 ```
 
-Ouvrir `01_exploration_caltech101.ipynb`, choisir l’environnement Python où les dépendances ont été installées, puis exécuter les cellules dans l’ordre. Dans VS Code, le notebook peut également être ouvert avec la prise en charge Jupyter et un noyau Python approprié.
+Ouvrir `notebooks/01_exploration_caltech101.ipynb`, choisir l’environnement Python où les dépendances ont été installées, puis exécuter les cellules dans l’ordre. Dans VS Code, le notebook peut également être ouvert avec la prise en charge Jupyter et un noyau Python approprié.
 
 Le notebook a été vérifié sur les comptages complets et sur un échantillon d’images ; son exécution interactive complète reste à confirmer.
 
 La premiere cellule du notebook installe Pillow dans le noyau Python selectionne.
 
-Le notebook `02_pretraitement.ipynb` présente le prétraitement d’une image. Ouvrir le fichier depuis la racine du projet et sélectionner le noyau `.venv`.
+Le notebook `notebooks/02_pretraitement.ipynb` présente le prétraitement d’une image. Ouvrir le fichier depuis la racine du projet et sélectionner le noyau `.venv`.
 
 ## Approche utilisée
 
@@ -75,7 +94,7 @@ Les cases cochées correspondent à un travail réalisé et vérifié. Les optio
 
 ### 2. Prétraiter une image
 
-Les cellules de calcul de [02_pretraitement.ipynb](02_pretraitement.ipynb) ont été testées en Python 3.12 sur un JPEG Caltech-101. Les sept vues et les formats attendus ont été vérifiés. La cellule Pillow est prévue pour le noyau Jupyter.
+Les cellules de calcul de [02_pretraitement.ipynb](notebooks/02_pretraitement.ipynb) ont été testées en Python 3.12 sur un JPEG Caltech-101. Les sept vues et les formats attendus ont été vérifiés. La cellule Pillow est prévue pour le noyau Jupyter.
 
 - [x] Charger une image et vérifier sa lecture.
 - [x] La redimensionner de manière uniforme ; 256 × 256 pixels est une valeur de départ à tester.
@@ -84,7 +103,7 @@ Les cellules de calcul de [02_pretraitement.ipynb](02_pretraitement.ipynb) ont �
 
 ### 3. Extraire les caractéristiques
 
-Les cellules de calcul de [03_extraction_caracteristiques.ipynb](03_extraction_caracteristiques.ipynb) ont été testées sur un JPEG de Caltech-101. Les histogrammes affichés ont 512 valeurs HSV et 10 valeurs LBP, avec une somme de 1 chacun.
+Les cellules de calcul de [03_extraction_caracteristiques.ipynb](notebooks/03_extraction_caracteristiques.ipynb) ont été testées sur un JPEG de Caltech-101. Les histogrammes affichés ont 512 valeurs HSV et 10 valeurs LBP, avec une somme de 1 chacun.
 
 - [x] Calculer et afficher un histogramme HSV normalisé pour la couleur.
 - [x] Calculer et afficher un histogramme de texture normalisé ; LBP est le descripteur proposé à évaluer.
@@ -92,7 +111,7 @@ Les cellules de calcul de [03_extraction_caracteristiques.ipynb](03_extraction_c
 
 ### 4. Comparer quelques images
 
-Les cellules de calcul de [04_comparaison_images.ipynb](04_comparaison_images.ipynb) ont été testées en Python 3.12. La requête est exclue, les 11 candidats sont triés par distance et les cinq premiers sont affichés.
+Les cellules de calcul de [04_comparaison_images.ipynb](notebooks/04_comparaison_images.ipynb) ont été testées en Python 3.12. La requête est exclue, les 11 candidats sont triés par distance et les cinq premiers sont affichés.
 
 - [x] Comparer séparément les signatures de couleur et de texture sur un petit échantillon.
 - [x] Tester une distance adaptée aux histogrammes normalisés, notamment Bhattacharyya. La comparaison euclidienne reste facultative.
@@ -101,7 +120,7 @@ Les cellules de calcul de [04_comparaison_images.ipynb](04_comparaison_images.ip
 
 ### 5. Construire l’index de référence
 
-Le notebook [05_indexation_caltech101.ipynb](05_indexation_caltech101.ipynb) produit data/index_caltech101.npz avec les chemins relatifs, les categories et les signatures HSV et LBP. Cette premiere experience exclut BACKGROUND_Google. Le temps CPU et les fichiers illisibles sont affiches. Résultat obtenu sur CPU : 8 677 images indexées en 181 secondes, aucune image ignorée.
+Le notebook [05_indexation_caltech101.ipynb](notebooks/05_indexation_caltech101.ipynb) produit data/index_caltech101.npz avec les chemins relatifs, les categories et les signatures HSV et LBP. Cette premiere experience exclut BACKGROUND_Google. Le temps CPU et les fichiers illisibles sont affiches. Résultat obtenu sur CPU : 8 677 images indexées en 181 secondes, aucune image ignorée.
 
 - [x] Appliquer le même prétraitement et la même extraction à toutes les images retenues.
 - [x] Conserver, pour chaque image, son chemin, sa catégorie et ses signatures de couleur et de texture.
@@ -110,7 +129,7 @@ Le notebook [05_indexation_caltech101.ipynb](05_indexation_caltech101.ipynb) pro
 
 ### 6. Rechercher des images similaires
 
-Le notebook [06_recherche_images.ipynb](06_recherche_images.ipynb) charge l'index, calcule les distances HSV et LBP et affiche les N premiers résultats. Utiliser le noyau .venv. Essai dans VS Code avec une requête airplanes et des poids égaux : 5 résultats sur 5 dans la même catégorie, soit une précision à 5 de 100 % pour cette requête. Temps CPU : 0,179 s, chargement de l'index compris.
+Le notebook [06_recherche_images.ipynb](notebooks/06_recherche_images.ipynb) charge l'index, calcule les distances HSV et LBP et affiche les N premiers résultats. Utiliser le noyau .venv. Essai dans VS Code avec une requête airplanes et des poids égaux : 5 résultats sur 5 dans la même catégorie, soit une précision à 5 de 100 % pour cette requête. Temps CPU : 0,179 s, chargement de l'index compris.
 
 - [x] Traiter l’image de requête exactement comme les images de la base.
 - [x] Comparer sa signature à celles de l’index et classer les résultats par distance.
@@ -119,7 +138,7 @@ Le notebook [06_recherche_images.ipynb](06_recherche_images.ipynb) charge l'inde
 
 ### 7. Évaluer et préparer la démonstration
 
-Le notebook [07_evaluation.ipynb](07_evaluation.ipynb) utilise l’index de l’étape 5. Exécuter les cellules depuis la racine du projet pour retrouver les résultats par catégorie, les moyennes et la galerie de démonstration.
+Le notebook [07_evaluation.ipynb](notebooks/07_evaluation.ipynb) utilise l’index de l’étape 5. Exécuter les cellules depuis la racine du projet pour retrouver les résultats par catégorie, les moyennes et la galerie de démonstration.
 
 Le protocole utilise une graine fixe (42), 505 requêtes de validation, 505 requêtes de test et 7 667 images de galerie. Chaque groupe de requêtes contient cinq images par catégorie, sur 101 catégories. La validation sélectionne un poids HSV de 0,50 parmi 0,25, 0,50 et 0,75 selon la précision moyenne à 5. Le poids est ensuite fixé pour le test.
 
